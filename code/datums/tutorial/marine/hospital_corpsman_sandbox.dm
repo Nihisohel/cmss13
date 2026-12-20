@@ -63,7 +63,7 @@
 		TUTORIAL_HM_INJURY_SEVERITY_SEVERE,
 		TUTORIAL_HM_INJURY_SEVERITY_FATAL,
 		TUTORIAL_HM_INJURY_SEVERITY_EXTREME,
-		TUTORIAL_HM_INJURY_SEVERITY_MAXIMUM
+		TUTORIAL_HM_INJURY_SEVERITY_MAXIMUM,
 	)
 	/// Max amount of patient NPCs per survival wave (NOT including booboo NPCs)
 	var/max_survival_agents = 3
@@ -88,7 +88,7 @@
 		/datum/reagent/medical/tramadol,
 		/datum/reagent/medical/bicaridine,
 		/datum/reagent/medical/kelotane,
-		/datum/reagent/medical/oxycodone
+		/datum/reagent/medical/oxycodone,
 	)
 	/// List of supply room vendors to be restocked before a supply phase
 	var/list/supply_vendors = list()
@@ -170,8 +170,8 @@
 /datum/tutorial/marine/hospital_corpsman_sandbox/proc/end_supply_phase()
 
 	TUTORIAL_ATOM_FROM_TRACKING(/obj/structure/machinery/door/airlock/multi_tile/almayer/medidoor, prep_door)
-	var/turf/boundry = get_turf(loc_from_corner(4, 1))
-	if(tutorial_mob.x <= boundry.x)
+	var/turf/boundary = get_turf(loc_from_corner(4, 1))
+	if(tutorial_mob.x <= boundary.x)
 		message_to_player("Please exit the preparations room before progressing into the next round!")
 		return
 	prep_door.close(TRUE)

@@ -4,7 +4,7 @@
 	desc = "What the hell is this doing here?"
 	icon = 'icons/obj/items/clothing/suits/suits_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_map/jungle.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_map/jungle.dmi',
 	)
 	sprite_sheets = list(SPECIES_MONKEY = 'icons/mob/humans/species/monkeys/onmob/suit_monkey_1.dmi')
 	blood_overlay_type = "coat"
@@ -54,16 +54,17 @@
 	set src in usr
 
 	if(usr.is_mob_incapacitated())
-		return 0
+		return FALSE
+	return toggle_buttoned(usr)
 
-	if(src.buttoned == TRUE)
-		src.icon_state = "[initial_icon_state]_o"
-		src.buttoned = FALSE
-		to_chat(usr, SPAN_INFO("You unbutton \the [src]."))
+/obj/item/clothing/suit/storage/jacket/marine/proc/toggle_buttoned(mob/user)
+	buttoned = !buttoned
+	if(!buttoned)
+		icon_state = "[initial_icon_state]_o"
+		to_chat(user, SPAN_INFO("You unbutton \the [src]."))
 	else
-		src.icon_state = "[initial_icon_state]"
-		src.buttoned = TRUE
-		to_chat(usr, SPAN_INFO("You button \the [src]."))
+		icon_state = initial_icon_state
+		to_chat(user, SPAN_INFO("You button \the [src]."))
 	update_clothing_icon()
 
 /obj/item/clothing/suit/storage/jacket/marine/Initialize()
@@ -103,7 +104,7 @@
 /obj/item/clothing/suit/storage/jacket/marine/service/green
 	icon = 'icons/obj/items/clothing/suits/suits_by_map/desert.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_map/desert.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_map/desert.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	initial_icon_state = "coat_officer"
@@ -145,7 +146,7 @@
 		/obj/item/storage/belt/gun/m4a3,
 		/obj/item/storage/belt/gun/m44,
 	)
-	uniform_restricted = list(/obj/item/clothing/under/marine/officer/pilot)
+	uniform_restricted = list(/obj/item/clothing/under)
 	sprite_sheets = list(SPECIES_MONKEY = 'icons/mob/humans/species/monkeys/onmob/suit_monkey_1.dmi')
 
 /obj/item/clothing/suit/storage/jacket/marine/pilot
@@ -161,7 +162,7 @@
 	icon_state = "RO_jacket"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 
@@ -172,7 +173,7 @@
 	icon_state = "coat_mp"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	initial_icon_state = "coat_mp"
@@ -184,7 +185,7 @@
 	icon_state = "coat_warden"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	initial_icon_state = "coat_warden"
@@ -196,7 +197,7 @@
 	icon_state = "coat_cmp"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	initial_icon_state = "coat_cmp"
@@ -209,7 +210,7 @@
 	icon_state = "jacket_tanker"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	initial_icon_state = "jacket_tanker"
 
@@ -219,7 +220,7 @@
 	icon_state = "chef_jacket"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	armor_melee = CLOTHING_ARMOR_LOW
 	armor_bullet = CLOTHING_ARMOR_LOW
@@ -237,7 +238,7 @@
 	icon_state = "coat_formal"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	initial_icon_state = "coat_formal"
 	armor_melee = CLOTHING_ARMOR_LOW
@@ -287,12 +288,12 @@
 /obj/item/clothing/suit/storage/jacket/marine/dress/officer/commander
 
 	name = "commanding officer's jacket"
-	desc = "The thought of looking even at the rank pins scare you with a court martial."
+	desc = "The thought of looking even at the rank pins scare you with a court-martial."
 	icon_state = "co_falcon"
 
 /obj/item/clothing/suit/storage/jacket/marine/dress/officer/falcon
 	name = "commanding officer falcon jacket"
-	desc = "A refurbished jacket liner tailor made for a senior officer. This liner has become more of a proper piece of attire, with a new layer of fabric, wrist cuffs, front pockets, and a custom embroidered falcon on the back. This jacket will keep its wearer warm no matter the circumstance, from a cool Sunday drive to chilly autumn's eve."
+	desc = "A refurbished jacket liner tailor-made for a senior officer. This liner has become more of a proper piece of attire, with a new layer of fabric, wrist cuffs, front pockets, and a custom embroidered falcon on the back. This jacket will keep its wearer warm no matter the circumstance, from a cool Sunday drive to chilly autumn's eve."
 	icon_state = "co_falcon"
 
 /obj/item/clothing/suit/storage/jacket/marine/dress/general
@@ -301,7 +302,7 @@
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	icon_state = "general_jacket"
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	item_state = "general_jacket"
 	has_buttons = FALSE
@@ -345,7 +346,7 @@
 	icon_state = "provost_jacket"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN|NO_NAME_OVERRIDE
 
@@ -357,7 +358,7 @@
 	desc = "The jacket of the legendary Marine dress blues, virtually unchanged since the 19th century. You're wearing history, Marine. Don't let your ancestors down."
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UA.dmi',
 	)
 	icon_state = "e_jacket"
 	item_state = "e_jacket"
@@ -384,7 +385,7 @@
 	item_state = "cc_brown"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	has_buttons = FALSE
@@ -403,7 +404,7 @@
 	item_state = "cc_blue"
 	icon = 'icons/obj/items/clothing/suits/vests_aprons.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/vests_aprons.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/vests_aprons.dmi',
 	)
 
 /obj/item/clothing/suit/storage/jacket/marine/correspondent
@@ -413,7 +414,7 @@
 	item_state = "correspondent_green"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	has_buttons = FALSE
@@ -448,7 +449,7 @@
 	item_state = "vest_brown"
 	icon = 'icons/obj/items/clothing/suits/vests_aprons.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/vests_aprons.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/vests_aprons.dmi',
 	)
 	flags_bodypart_hidden = BODY_FLAG_CHEST
 	flags_atom = NO_GAMEMODE_SKIN
@@ -475,7 +476,7 @@
 	item_state = "corporate_ivy"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	has_buttons = FALSE
@@ -515,7 +516,7 @@
 	item_state = "jacket_khaki"
 	icon = 'icons/obj/items/clothing/suits/jackets.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/jackets.dmi',
 	)
 	flags_atom = NO_GAMEMODE_SKIN
 	has_buttons = FALSE
@@ -542,7 +543,7 @@
 	icon_state = "rmc_service"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/TWE.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi',
 	)
 	has_buttons = FALSE
 	flags_atom = NO_GAMEMODE_SKIN
@@ -570,7 +571,7 @@
 	initial_icon_state = "rmc_bomber"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/TWE.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi',
 	)
 
 // TWE - IASF - Imperial Armed Space Force
@@ -592,7 +593,7 @@
 	initial_icon_state = "iasf_jacket"
 	icon = 'icons/obj/items/clothing/suits/suits_by_faction/TWE.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/TWE.dmi',
 	)
 
 	flags_armor_protection = BODY_FLAG_CHEST|BODY_FLAG_ARMS

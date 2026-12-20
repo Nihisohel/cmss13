@@ -230,7 +230,7 @@ world
 /icon/proc/ColorTone(tone)
 	GrayScale()
 
-	var/list/TONE = ReadRGB(tone)
+	var/list/TONE = rgb2num(tone)
 	var/gray = round(TONE[1]*0.3 + TONE[2]*0.59 + TONE[3]*0.11, 1)
 
 	var/icon/upper = (255-gray) ? new(src) : null
@@ -272,64 +272,6 @@ world
 
 		Higher value means brighter color
  */
-
-/proc/ReadRGB(rgb)
-	if(!rgb)
-		return
-
-	// interpret the HSV or HSVA value
-	var/i=1,start=1
-	if(text2ascii(rgb) == 35) ++start // skip opening #
-	var/ch,which=0,r=0,g=0,b=0,alpha=0,usealpha
-	var/digits=0
-	for(i=start, i<=length(rgb), ++i)
-		ch = text2ascii(rgb, i)
-		if(ch < 48 || (ch > 57 && ch < 65) || (ch > 70 && ch < 97) || ch > 102)
-			break
-		++digits
-		if(digits == 8)
-			break
-
-	var/single = digits < 6
-	if(digits != 3 && digits != 4 && digits != 6 && digits != 8)
-		return
-	if(digits == 4 || digits == 8)
-		usealpha = 1
-	for(i=start, digits>0, ++i)
-		ch = text2ascii(rgb, i)
-		if(ch >= 48 && ch <= 57)
-			ch -= 48
-		else if(ch >= 65 && ch <= 70) ch -= 55
-		else if(ch >= 97 && ch <= 102) ch -= 87
-		else
-			break
-		--digits
-		switch(which)
-			if(0)
-				r = (r << 4)|ch
-				if(single)
-					r |= r << 4
-					++which
-				else if(!(digits & 1)) ++which
-			if(1)
-				g = (g << 4)|ch
-				if(single)
-					g |= g << 4
-					++which
-				else if(!(digits & 1)) ++which
-			if(2)
-				b = (b << 4)|ch
-				if(single)
-					b |= b << 4
-					++which
-				else if(!(digits & 1)) ++which
-			if(3)
-				alpha = (alpha << 4)|ch
-				if(single)
-					alpha |= alpha << 4
-
-	. = list(r, g, b)
-	if(usealpha) . += alpha
 
 /// Create a single [/icon] from a given [/atom] or [/image].
 ///
@@ -558,7 +500,7 @@ world
 	if (!color) return "#FFFFFF"
 	if (!value) return color
 
-	var/list/RGB = ReadRGB(color)
+	var/list/RGB = rgb2num(color)
 	RGB[1] = clamp(RGB[1]+value,0,255)
 	RGB[2] = clamp(RGB[2]+value,0,255)
 	RGB[3] = clamp(RGB[3]+value,0,255)
@@ -887,34 +829,198 @@ world
 		return TRUE
 
 /proc/BlendRGB(rgb1, rgb2, amount)
-	var/list/RGB1 = ReadRGB(rgb1)
-	var/list/RGB2 = ReadRGB(rgb2)
+	return rgb_gradient(amount, 0, rgb1, 1, rgb2, "loop")
 
-	// add missing alpha if needed
-	if(length(RGB1) < length(RGB2))
-		RGB1 += 255
-	else if(length(RGB2) < length(RGB1))
-		RGB2 += 255
-	var/usealpha = length(RGB1) > 3
+/// Converts a given icon_file with an icon_state into a base64 string.
+/// Accepts a list of TRANSFORM_OBJECTs that can be applied to perform icon manipulation before the icon is "rendered" to base64.
+///
+/// For more information about TRANSFORM_OBJECTs, see rust-g documentation:
+/// https://github.com/cmss13-devs/cmss13/blob/5811a26e6389ab4d06f960efc8db59bb6dd7b380/code/__DEFINES/__rust_g.dm#L337-L347
+/proc/icon2base64(icon_file, icon_state, list/list/transforms = list())
+	if (!icon_exists(icon_file, icon_state, TRUE))
+		return
 
-	var/r = round(RGB1[1] + (RGB2[1] - RGB1[1]) * amount, 1)
-	var/g = round(RGB1[2] + (RGB2[2] - RGB1[2]) * amount, 1)
-	var/b = round(RGB1[3] + (RGB2[3] - RGB1[3]) * amount, 1)
-	var/alpha = usealpha ? round(RGB1[4] + (RGB2[4] - RGB1[4]) * amount, 1) : null
+	var/sprite_object = list(
+		icon_file = icon_file,
+		icon_state = icon_state,
+		dir = SOUTH,
+		frame = 1,
+		transform = transforms,
+	)
+	var/extern_result = rustg_iconforge_generate_headless("tmp/forged.png", json_encode(list("sprite" = sprite_object)), TRUE)
 
-	return isnull(alpha) ? rgb(r, g, b) : rgb(r, g, b, alpha)
+	var/icon64 = ""
+	if (fexists("tmp/forged.png"))
+		icon64 = rustg_hash_file(RUSTG_RNG_FORMAT_BASE64, "tmp/forged.png")
 
-/proc/icon2base64(icon/icon)
-	if(!isicon(icon))
-		return FALSE
-	var/savefile/dummySave = new("tmp/dummySave.sav")
-	dummySave["dummy"] << icon
-	var/iconData = dummySave.ExportText("dummy")
-	var/list/partial = splittext(iconData, "{")
-	. = replacetext(copytext_char(partial[2], 3, -5), "\n", "")  //if cleanup fails we want to still return the correct base64
-	dummySave.Unlock()
-	dummySave = null
-	fdel("tmp/dummySave.sav")  //if you get the idea to try and make this more optimized, make sure to still call unlock on the savefile after every write to unlock it.
+	if (extern_result["file_path"] != "tmp/forged.png" || icon64 == "")
+		// Rust-g errored out, fall back to old implementation
+		log_debug("External rust-g library call for icon2base64 failed! Reverting to legacy fallback implementation.")
+		var/icon/icon = icon(icon = icon_file, icon_state = icon_state)
+		apply_rustg_transforms(icon, transforms)
+		return icon2base64_costly(icon)
+
+	// No need to delete temp file, it'll be overridden by next proc call
+	return icon64
+
+/// Costly version of icon2base64 that should only really be used if the base function fails for some reason.
+/// Uses native /savefile calls and therefore should be more robust in the event of an error.
+/proc/icon2base64_costly(icon/icon)
+	var/savefile/save_buffer = new /savefile("tmp/forged.sav")
+	save_buffer["icon"] << icon
+
+	var/icon_data = save_buffer.ExportText("icon")
+	var/list/split_data = splittext(icon_data, "{")
+	. = replacetext(copytext_char(split_data[2], 3, -5), "\n", "")
+
+	save_buffer.Unlock()
+	save_buffer = null
+	fdel("tmp/forged.sav")
+
+/// Applies rustg TRANSFORM_OBJECT calls in-house, allowing icons to be manipulated even if rustg fails during the iconforge process.
+/// This function will continue execution even if an individual transform object fails. In the case that it does, it will return FALSE. Otherwise, it will return TRUE.
+///
+/// YOU SHOULD NOT BE USING THIS UNLESS YOU KNOW WHAT YOU'RE DOING!
+/// To learn, read the documentation for iconforge at:
+/// https://github.com/cmss13-devs/cmss13/blob/5811a26e6389ab4d06f960efc8db59bb6dd7b380/code/__DEFINES/__rust_g.dm#L337-L347
+/proc/apply_rustg_transforms(icon/icon, list/list/transforms)
+	. = TRUE
+	for (var/list/transform in transforms)
+		switch (transform["type"])
+			if (RUSTG_ICONFORGE_BLEND_COLOR)
+				var/color = transform["color"]
+				var/blend_mode = transform["blend_mode"]
+				if (isnull(color) || isnull(blend_mode))
+					stack_trace("rustg transform object BLEND_COLOR is missing required fields")
+					. = FALSE
+					continue
+				icon.Blend(transform["color"], transform["blend_mode"])
+
+			if (RUSTG_ICONFORGE_BLEND_ICON)
+				var/sprite_object = transform["icon"]
+				var/blend_mode = transform["blend_mode"]
+				if (isnull(sprite_object) || isnull(blend_mode))
+					stack_trace("rustg transform object BLEND_ICON is missing required fields")
+					. = FALSE
+					continue
+
+				var/icon_file = sprite_object["icon_file"]
+				var/icon_state = sprite_object["icon_state"]
+				if (!icon_exists(icon_file, icon_state))
+					stack_trace("rustg transform object BLEND_ICON has a SPRITE_OBJECT that points to a non-existant icon ([sprite_object["icon_file"]], state:[sprite_object["icon_state"]])")
+					. = FALSE
+					continue
+				var/icon/blend_sprite = icon(icon_file, icon_state = icon_state)
+
+				var/x_offset = transform["x"]
+				var/y_offset = transform["y"]
+				if (!isnull(x_offset) && !isnull(y_offset))
+					icon.Blend(blend_sprite, transform["blend_mode"], x_offset, y_offset)
+				else if (!isnull(x_offset))
+					icon.Blend(blend_sprite, transform["blend_mode"], x_offset)
+				else if (!isnull(y_offset))
+					icon.Blend(blend_sprite, transform["blend_mode"], y = y_offset)
+				else
+					icon.Blend(blend_sprite, transform["blend_mode"])
+
+			if (RUSTG_ICONFORGE_SCALE)
+				var/width = transform["width"]
+				var/height = transform["height"]
+				if (isnull(width) || isnull(height))
+					stack_trace("rustg transform object SCALE is missing required fields")
+					. = FALSE
+					continue
+				icon.Scale(width, height)
+
+			if (RUSTG_ICONFORGE_CROP)
+				var/x1 = transform["x1"]
+				var/y1 = transform["y1"]
+				var/x2 = transform["x2"]
+				var/y2 = transform["y2"]
+
+				if (isnull(x1) || isnull(y1) || isnull(x1) || isnull(y2))
+					stack_trace("rustg transform object CROP is missing required fields")
+					. = FALSE
+					continue
+				icon.Crop(x1, y1, x2, y2)
+
+			if (RUSTG_ICONFORGE_MAP_COLORS)
+				var/list/required_fields = list("rr", "rg", "rb", "ra", "gr", "gg", "gb", "ga", "br", "bg", "bb", "ba", "ar", "ag", "ab", "aa")
+				var/missing_required_field = FALSE
+				for (var/field_key in required_fields)
+					if (isnull(transform[field_key]))
+						stack_trace("rustg transform object MAP_COLORS is missing required field: [field_key]")
+						missing_required_field = TRUE
+						break
+				if (missing_required_field)
+					. = FALSE
+					continue
+
+				icon.MapColors(
+					transform["rr"], transform["rg"], transform["rb"], transform["ra"],
+					transform["gr"], transform["gg"], transform["gb"], transform["ga"],
+					transform["br"], transform["bg"], transform["bb"], transform["ba"],
+					transform["ar"], transform["ag"], transform["ab"], transform["aa"]
+				)
+
+			if (RUSTG_ICONFORGE_FLIP)
+				var/dir = transform["dir"]
+				if (isnull(dir))
+					stack_trace("rustg transform object FLIP is missing required field: dir")
+					. = FALSE
+					continue
+				icon.Flip(dir)
+
+			if (RUSTG_ICONFORGE_TURN)
+				var/angle = transform["angle"]
+				if (isnull(angle))
+					stack_trace("rustg transform object TURN is missing required field: angle")
+					. = FALSE
+					continue
+				icon.Turn(angle)
+
+			if (RUSTG_ICONFORGE_SHIFT)
+				var/dir = transform["dir"]
+				var/offset = transform["offset"]
+				var/wrap = transform["wrap"]
+				if (isnull(dir) || isnull(offset) || isnull(wrap))
+					stack_trace("rustg transform object SHIFT is missing required fields")
+					. = FALSE
+					continue
+				icon.Shift(dir, offset, wrap)
+
+			if (RUSTG_ICONFORGE_SWAP_COLOR)
+				var/src_color = transform["src_color"]
+				var/dst_color = transform["dst_color"]
+				if (isnull(src_color) || isnull(dst_color))
+					stack_trace("rustg transform object SWAP_COLOR is missing required fields")
+					. = FALSE
+					continue
+				icon.SwapColor(src_color, dst_color)
+
+			if (RUSTG_ICONFORGE_DRAW_BOX)
+				var/color = transform["color"]
+				var/x1 = transform["x1"]
+				var/y1 = transform["y1"]
+				var/x2 = transform["x2"]
+				var/y2 = transform["y2"]
+				if (isnull(color) || isnull(x1) || isnull(y1))
+					stack_trace("rustg transform object DRAW_BOX is missing required fields")
+					. = FALSE
+					continue
+				if (isnull(x2))
+					x2 = x1
+				if (isnull(y2))
+					y2 = y1
+				icon.DrawBox(color, x1, y1, x2, y2)
+
+			else
+				var/mystery_type = transform["type"]
+				if (isnull(mystery_type))
+					stack_trace("encountered a null rustg transform object during transform processing")
+				else
+					stack_trace("unknown rustg transform object [mystery_type] encountered during transform processing")
+				. = FALSE
 
 /**
  * Center's an image.

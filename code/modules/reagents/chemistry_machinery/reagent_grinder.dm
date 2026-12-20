@@ -97,7 +97,7 @@
 		return FALSE
 
 	if(LAZYLEN(holdingitems) >= limit)
-		to_chat(user, SPAN_WARNING("The machine cannot hold anymore items."))
+		to_chat(user, SPAN_WARNING("The machine cannot hold any more items."))
 		return TRUE
 	if (istype(O, /obj/item/research_upgrades/grinderspeed))
 		if(limit == 16)
@@ -117,7 +117,7 @@
 				return
 			for(var/obj/item/I in B)
 				if(LAZYLEN(holdingitems) >= limit)
-					to_chat(user, SPAN_WARNING("The machine cannot hold anymore items."))
+					to_chat(user, SPAN_WARNING("The machine cannot hold any more items."))
 					break
 				else
 					if(!is_type_in_list(I, blend_items) && !is_type_in_list(I, juice_items))
@@ -251,7 +251,12 @@
 /obj/structure/machinery/reagentgrinder/proc/connect_smartfridge()
 	if(linked_storage || tether_range <= 0)
 		return
-	linked_storage = locate(/obj/structure/machinery/smartfridge/chemistry) in range(tether_range, src)
+	var/closest_distance = tether_range + 1
+	for(var/obj/structure/machinery/smartfridge/chemistry/storage in range(tether_range, src))
+		var/distance = get_dist(src, storage)
+		if(distance < closest_distance || (distance == closest_distance && get_area(storage) == get_area(src)))
+			linked_storage = storage
+			closest_distance = distance
 	if(linked_storage)
 		RegisterSignal(linked_storage, COMSIG_PARENT_QDELETING, PROC_REF(cleanup), override = TRUE)
 		visible_message(SPAN_NOTICE("<b>The [src] beeps:</b> Smartfridge connected."))
@@ -477,3 +482,7 @@
 /obj/structure/machinery/reagentgrinder/industrial/update_icon()
 	icon_state = "industry"+num2text(!isnull(beaker))
 	return
+
+/obj/structure/machinery/reagentgrinder/yautja
+	name = "Bone Grinder"
+	icon = 'icons/obj/structures/machinery/yautja_machines.dmi'

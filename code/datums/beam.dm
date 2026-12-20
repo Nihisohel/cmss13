@@ -152,6 +152,7 @@
 
 /obj/effect/ebeam/laser/Crossed(atom/movable/AM)
 	. = ..()
+	SEND_SIGNAL(owner, COMSIG_BEAM_LASER_CROSSED, AM)
 	if(! (prob(probability) && ishuman(AM)) )
 		return
 	var/mob/living/carbon/human/moving_human = AM
@@ -178,6 +179,12 @@
 	alpha = 150
 	strength = EYE_PROTECTION_FLAVOR
 	probability = 5
+
+/obj/effect/ebeam/laser/plasma_lance
+	name = "blinding plasma beam"
+	alpha = 255
+	strength = EYE_PROTECTION_WELDING
+	probability = 80
 
 /obj/effect/ebeam/Destroy()
 	owner = null

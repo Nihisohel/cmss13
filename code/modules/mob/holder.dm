@@ -8,7 +8,7 @@
 		WEAR_L_EAR = 'icons/mob/humans/onmob/clothing/critters_shoulder.dmi',
 		WEAR_R_EAR = 'icons/mob/humans/onmob/clothing/critters_shoulder.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/critters_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/critters_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/critters_righthand.dmi',
 	)
 	flags_equip_slot = SLOT_HEAD
 
@@ -183,7 +183,7 @@
 
 /obj/item/holder/rat/pet/marvin
 	name = "Marvin"
-	desc = "A sleek well kept rat with a tiny collar around it's neck, it must belong to someone. For a rodent it appears remarkably clean and hygenic."
+	desc = "A sleek well kept rat with a tiny collar around it's neck, it must belong to someone. For a rodent it appears remarkably clean and hygienic."
 	icon_state = "rat_black"
 
 /obj/item/holder/rat/pet/ikit

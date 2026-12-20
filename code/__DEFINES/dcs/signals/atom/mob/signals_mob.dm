@@ -185,7 +185,7 @@
 
 /// From /obj/item/grab/proc/progress_passive() : (mob/living/carbon/human/grabber)
 #define COMSIG_MOB_AGGRESSIVELY_GRABBED "mob_aggressively_grabbed"
-	#define COMSIG_MOB_AGGRESIVE_GRAB_CANCEL (1<<0)
+	#define COMSIG_MOB_AGGRESSIVE_GRAB_CANCEL (1<<0)
 
 /// Cancels all running cloaking effects on target
 #define COMSIG_MOB_EFFECT_CLOAK_CANCEL "mob_effect_cloak_cancel"
@@ -199,3 +199,6 @@
 
 /// From /modules/animations/animations_library.dm and /code/modules/mob/mob.dm
 #define COMSIG_MOB_ANIMATING "mob_animating"
+
+#define COMSIG_MOB_SCREEN_SHAKE "mob_screenshake"
+	#define COMPONENT_CANCEL_SCREENSHAKE (1<<0)

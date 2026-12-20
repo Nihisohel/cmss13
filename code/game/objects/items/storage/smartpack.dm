@@ -2,12 +2,12 @@
 
 /obj/item/storage/backpack/marine/smartpack
 	name = "\improper S-V42  backpack"
-	desc = "A joint project between the USCM and Weyland-Yutani. It is said to be top-class engineering and state of the art technology with a built in shoulder-lamp."
+	desc = "A joint project between the USCM and Weyland-Yutani. It is said to be top-class engineering and state of the art technology with a built-in shoulder-lamp."
 	item_state = "smartpack"
 	icon_state = "smartpack"
 	icon = 'icons/obj/items/clothing/backpack/smartpack.dmi'
 	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/smartpack.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/smartpack.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 	max_storage_space = 15
@@ -116,7 +116,7 @@
 
 /obj/item/storage/backpack/marine/smartpack/a1
 	name = "\improper S-V42A1  backpack"
-	desc = "A revised joint project between the USCM and Weyland-Yutani. It is said to be top-class engineering and state of the art technology with a built in shoulder-lamp."
+	desc = "A revised joint project between the USCM and Weyland-Yutani. It is said to be top-class engineering and state of the art technology with a built-in shoulder-lamp."
 	item_state = "smartpack_a1"
 	icon_state = "smartpack_a1"
 

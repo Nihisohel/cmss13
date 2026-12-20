@@ -78,7 +78,7 @@
 	//getting out of hypersleep
 	if(loc && (istype(loc, /obj/structure/machinery/cryopod)))
 		var/obj/structure/machinery/cryopod/BB = loc
-		BB.eject()
+		BB.eject(src)
 
 	//getting out of bodyscanner
 	if(loc && (istype(loc, /obj/structure/machinery/medical_pod/bodyscanner)))
@@ -91,7 +91,7 @@
 		var/obj/structure/machinery/medical_pod/autodoc/BB = loc
 		if (alert(usr, "Would you like to emergency eject out of [BB]? A surgery may be in progress.", "Confirm", "Yes", "No") == "Yes")
 			visible_message(SPAN_WARNING ("[BB]'s emergency lights blare as the casket starts moving!"))
-			to_chat(usr, SPAN_NOTICE ("You are now leaving [BB]"))
+			to_chat(usr, SPAN_NOTICE ("You are now leaving [BB]."))
 			playsound(src, 'sound/machines/beepalert.ogg', 30)
 			if(do_after(src, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE, BB))//5 sec delay
 				BB.go_out() //Eject doesnt work you have to force it
@@ -114,7 +114,7 @@
 
 		var/obj/structure/closet/C = loc
 		if(C.opened)
-			return //Door's open... wait, why are you in it's contents then?
+			return //Door's open... wait, why are you in its contents then?
 		if(istype(loc, /obj/structure/closet/secure_closet))
 			var/obj/structure/closet/secure_closet/SC = loc
 			if(!SC.locked && !SC.welded)

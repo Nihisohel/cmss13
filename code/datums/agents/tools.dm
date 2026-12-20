@@ -40,7 +40,7 @@
 		/obj/item/ammo_magazine/smg/m39 = /obj/item/ammo_magazine/smg/m39/rubber,
 		/obj/item/ammo_magazine/rifle = /obj/item/ammo_magazine/rifle/rubber,
 		/obj/item/ammo_magazine/rifle/l42a = /obj/item/ammo_magazine/rifle/l42a/rubber,
-		/obj/item/ammo_magazine/pistol =  /obj/item/ammo_magazine/pistol/rubber
+		/obj/item/ammo_magazine/pistol = /obj/item/ammo_magazine/pistol/rubber,
 	)
 
 /obj/item/device/portable_vendor/antag/allowed(mob/M)
@@ -149,7 +149,7 @@
 
 	listed_products = list(
 		list("STATIONERY", 0, null, null, null),
-		list("pen", 1, /obj/item/tool/pen/clicky, "white", "A pen, for writing on the go."),
+		list("Pen", 1, /obj/item/tool/pen/clicky, "white", "A pen, for writing on the go."),
 		list("Paper", 1, /obj/item/paper, "white", "A fresh piece of paper, for writing on."),
 		list("Carbon Paper", 1, /obj/item/paper/carbon, "white", "A piece of carbon paper, to double the writing output."),
 		list("Clipboard", 1, /obj/item/clipboard, "white", "A clipboard, for storing all that writing."),

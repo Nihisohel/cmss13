@@ -4,7 +4,7 @@
 	name = "\improper generic ammo box"
 	icon = 'icons/obj/items/weapons/guns/ammo_boxes/boxes_and_lids.dmi'
 	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/ammo_boxes.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/ammo_boxes.dmi',
 	)
 	icon_state = "base"
 	w_class = SIZE_HUGE
@@ -105,7 +105,7 @@
 	else if(!empty)
 		var/i = 0
 		while(i < num_of_magazines)
-			contents += new magazine_type(src)
+			new magazine_type(src)
 			i++
 	update_icon()
 

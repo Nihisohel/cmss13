@@ -161,11 +161,21 @@
 	trans_to_datum(V, amount, reaction = FALSE, method = delivery_method)
 	if(issynth(target))
 		return
-	to_chat(target, SPAN_NOTICE("You taste [pick(V.reagent_list)]."))
 
-	for(var/datum/reagent/RG in V.reagent_list) // If it can't be ingested, remove it.
+	var/list/reagent_weights = list()	//doing a pick_weight approach, otherwise dominant reagent will always be tasted
+	for(var/datum/reagent/reagent as anything in V.reagent_list)
+		var/weight = round(reagent.volume * 1000, 1)
+		if(weight > 0)
+			reagent_weights[reagent] = weight
+	var/datum/reagent/chosen_reagent = pick_weight(reagent_weights)
+	if(chosen_reagent.flavor)
+		to_chat(target, SPAN_NOTICE("You taste [chosen_reagent.flavor]."))
+	else
+		to_chat(target, SPAN_NOTICE("You taste [chosen_reagent]."))
+
+	for(var/datum/reagent/RG as anything in V.reagent_list) // If it can't be ingested, remove it.
 		if(RG.flags & REAGENT_NOT_INGESTIBLE)
-			V.del_reagent(RG.id)
+			V.del_reagent_by_reference(RG)
 
 	addtimer(CALLBACK(V, TYPE_PROC_REF(/datum/reagents/vessel, inject_vessel), target, TRUE, 0.5 SECONDS, delivery_method), 9.5 SECONDS)
 	return amount
@@ -233,7 +243,7 @@
 
 /datum/reagents/proc/metabolize(mob/druggie, alien, delta_time)
 	var/list/unique_reagent = list()
-	for(var/datum/reagent/reagent in reagent_list)
+	for(var/datum/reagent/reagent as anything in reagent_list)
 		if(druggie && reagent && !QDELETED(reagent))
 			if(!unique_reagent[reagent.id])
 				unique_reagent[reagent.id] = list()
@@ -250,7 +260,7 @@
 		var/datum/reagent/best_reagent
 		var/best_drug
 
-		for(var/datum/reagent/scoring in reagents)
+		for(var/datum/reagent/scoring as anything in reagents)
 			if(QDELETED(scoring))
 				continue
 			var/outcome = scoring.calc_delivery_spectrum(scoring.delivery_method)
@@ -268,7 +278,7 @@
 				if(!best_reagent || scoring.volume > best_reagent.volume)
 					best_reagent = scoring
 
-		for(var/datum/reagent/winning_reagents in reagents)
+		for(var/datum/reagent/winning_reagents as anything in reagents)
 			if(QDELETED(winning_reagents))
 				continue
 			var/outcome = winning_reagents.calc_delivery_spectrum(winning_reagents.delivery_method)
@@ -288,9 +298,9 @@
 	var/reaction_occurred = FALSE
 	do
 		reaction_occurred = FALSE
-		for(var/datum/reagent/reagent in reagent_list) // Usually a small list
+		for(var/datum/reagent/reagent as anything in reagent_list) // Usually a small list
 			if(reagent.original_id) //Prevent synthesised chem variants from being mixed
-				for(var/datum/reagent/current in reagent_list)
+				for(var/datum/reagent/current as anything in reagent_list)
 					if(current.id == reagent.id)
 						continue
 					else if(current.original_id == reagent.original_id || current.id == reagent.original_id)
@@ -300,8 +310,7 @@
 							volume_factor = 1
 						reagent_list -= reagent
 						add_reagent(current.id, floor(reagent.volume / volume_factor))
-						var/list/seen = viewers(4, get_turf(my_atom))
-						for(var/mob/seen_mob in seen)
+						for(var/mob/seen_mob as anything in viewers(4, get_turf(my_atom)))
 							if(volume_factor == 1)
 								to_chat(seen_mob, SPAN_NOTICE("[icon2html(my_atom, seen_mob)] The solution begins to bubble."))
 							else
@@ -319,7 +328,7 @@
 				var/matching_container = FALSE
 				var/list/multipliers = new/list()
 
-				for(var/required_reagent in reaction.required_reagents)
+				for(var/required_reagent as anything in reaction.required_reagents)
 					if(!has_reagent(required_reagent, reaction.required_reagents[required_reagent]))
 						break
 					total_matching_reagents++
@@ -420,7 +429,7 @@
 							return
 						var/list/seen = viewers(3, get_turf(my_atom))
 						for(var/mob/seen_mob in seen)
-							to_chat(seen_mob, SPAN_WARNING("[icon2html(my_atom, seen_mob)] [my_atom] starts to give heavy fumes from it's contents!"))
+							to_chat(seen_mob, SPAN_WARNING("[icon2html(my_atom, seen_mob)] [my_atom] starts to give heavy fumes from its contents!"))
 						addtimer(CALLBACK(src, PROC_REF(create_smoke_reaction), created_volume, reaction), 4 SECONDS, TIMER_UNIQUE)
 						playsound(get_turf(my_atom), 'sound/effects/tankhiss3.ogg', 10, 30000, 4)// what a great sound where did it hide all this time
 
@@ -484,13 +493,13 @@
 	addtimer(CALLBACK(src, PROC_REF(handle_endothermic_reaction), reaction), 1 SECONDS, TIMER_UNIQUE)
 
 /datum/reagents/proc/isolate_reagent(reagent)
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		if(R.id != reagent)
-			del_reagent(R.id)
+			del_reagent_by_reference(R)
 			update_total()
 
 /datum/reagents/proc/del_reagent(reagent)
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		if(R.id == reagent)
 			R.on_delete()
 			reagent_list -= R
@@ -500,25 +509,33 @@
 			return FALSE
 	return TRUE
 
+/// Faster version of [/datum/reagents/proc/del_reagent] for when we already have the reagent reference
+/datum/reagents/proc/del_reagent_by_reference(datum/reagent/reagent)
+	reagent.on_delete()
+	reagent_list -= reagent
+	qdel(reagent)
+	update_total()
+	my_atom?.on_reagent_change()
+
 // Returns FALSE if the reagent is getting deleted
 /datum/reagents/proc/update_total()
 	total_volume = 0
-	for(var/datum/reagent/reagent in reagent_list)
-		if(reagent.volume < 0.1)
+	for(var/datum/reagent/reagent as anything in reagent_list)
+		if(reagent.volume < 0.1 && !reagent.deleted)
 			reagent.deleted = TRUE
-			del_reagent(reagent.id)
+			del_reagent_by_reference(reagent)
 		else
 			total_volume += reagent.volume
 
 	return FALSE
 
 /datum/reagents/proc/clear_reagents()
-	for(var/datum/reagent/reagent in reagent_list)
-		del_reagent(reagent.id)
+	for(var/datum/reagent/reagent as anything in reagent_list)
+		del_reagent_by_reference(reagent)
 	return FALSE
 
 /datum/reagents/proc/reaction(atom/A, method=TOUCH, volume_modifier=0, permeable_in_mobs=TRUE)
-	for(var/datum/reagent/reagent in reagent_list)
+	for(var/datum/reagent/reagent as anything in reagent_list)
 		if(ismob(A))
 			reagent.reaction_mob(A, method, reagent.volume + volume_modifier, permeable_in_mobs)
 		else if(isturf(A))
@@ -539,7 +556,7 @@
 		for(var/index in data)
 			new_data[index] = data[index]
 
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		if(R.id == reagent && R.delivery_method == method)
 			R.volume += amount
 			R.last_source_mob = new_data["last_source_mob"]
@@ -548,7 +565,7 @@
 
 			if(my_atom)
 				my_atom.on_reagent_change()
-				for(var/datum/chem_property/P in R.properties)
+				for(var/datum/chem_property/P as anything in R.properties)
 					P.reagent_added(my_atom, R, R.volume)
 
 			// mix dem viruses
@@ -593,8 +610,10 @@
 		reagent_list += R
 
 		if(my_atom)
-			for(var/datum/chem_property/P in D.properties)
+			for(var/datum/chem_property/P as anything in D.properties)
 				P.reagent_added(my_atom, D, amount)
+				if(isliving(my_atom))
+					P.on_start(my_atom)
 
 		update_total()
 		my_atom?.on_reagent_change()
@@ -613,7 +632,7 @@
 	if(!isnum(amount))
 		return TRUE
 
-	for(var/datum/reagent/removing in reagent_list)
+	for(var/datum/reagent/removing as anything in reagent_list)
 		if(removing.id == reagent)
 			if(!isnull(method) && method != ANY_DELIVERY && removing.delivery_method != method) // only specific to remove_reagent so we can default to the original method of removal if we dont specify an argument
 				continue
@@ -626,8 +645,16 @@
 
 	return TRUE
 
+/// Faster version of [/datum/reagents/proc/remove_reagent] for when we already know the reagent involved
+/datum/reagents/proc/remove_reagent_by_reference(datum/reagent/reagent, amount, safety = FALSE)
+	reagent.volume -= amount
+	update_total()
+	if(!safety)
+		handle_reactions()
+	my_atom?.on_reagent_change()
+
 /datum/reagents/proc/has_reagent(reagent, amount = -1)
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		if(R.id == reagent)
 			if(!amount)
 				return R
@@ -639,14 +666,14 @@
 	return FALSE
 
 /datum/reagents/proc/get_reagent_amount(reagent)
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		if(R.id == reagent)
 			return R.volume
 	return 0
 
 /datum/reagents/proc/get_reagents()
 	var/res = ""
-	for(var/datum/reagent/A in reagent_list)
+	for(var/datum/reagent/A as anything in reagent_list)
 		if(res != "")
 			res += ","
 		res += A.name
@@ -659,7 +686,7 @@
 
 	var/has_removed_reagent = FALSE
 
-	for(var/datum/reagent/R in reagent_list)
+	for(var/datum/reagent/R as anything in reagent_list)
 		var/matches = FALSE
 		// Switch between how we check the reagent type
 		if(strict)
@@ -677,12 +704,12 @@
 
 //two helper functions to preserve data across reactions (needed for xenoarch)
 /datum/reagents/proc/get_data(reagent_id)
-	for(var/datum/reagent/D in reagent_list)
+	for(var/datum/reagent/D as anything in reagent_list)
 		if(D.id == reagent_id)
 			return D.data_properties
 
 /datum/reagents/proc/set_data(reagent_id, new_data)
-	for(var/datum/reagent/D in reagent_list)
+	for(var/datum/reagent/D as anything in reagent_list)
 		if(D.id == reagent_id)
 			D.data_properties = new_data
 
@@ -861,7 +888,8 @@
 	if(smokerad)
 		var/datum/effect_system/smoke_spread/phosphorus/smoke = new /datum/effect_system/smoke_spread/phosphorus
 		smoke.set_up(max(smokerad, 1), 0, sourceturf, null, 6)
-		smoke.start(intensity, max_fire_int)
+		smoke.set_intensity(intensity, max_fire_int)
+		smoke.start()
 		smoke = null
 
 	if(flush_beaker)

@@ -11,12 +11,25 @@
 /datum/reagent/sugar
 	name = "Sugar"
 	id = "sugar"
-	description = "The organic compound commonly known as table sugar and sometimes called saccharose. This white, odorless, crystalline powder has a pleasing, sweet taste. The most simple form of sugar, glucose, is the only form of nutriment for red blood cells as they have no mitocondria. Sugar can therefore be used to improve blood regeneration as a nutriment, although ineffective."
+	description = "The organic compound commonly known as table sugar and sometimes called saccharose. This white, odorless, crystalline powder has a pleasing, sweet taste. The most simple form of sugar, glucose, is the only form of nutriment for red blood cells as they have no mitochondria. Sugar can therefore be used to improve blood regeneration as a nutriment, although ineffective."
 	reagent_state = SOLID
 	color = COLOR_WHITE
 	chemclass = CHEM_CLASS_BASIC
 	properties = list(PROPERTY_NUTRITIOUS = 1)
 	flags = REAGENT_TYPE_MEDICAL
+	flavor = "sugary sweetness"
+	preferred_delivery = INGESTION | CONTROLLED_INGESTION
+
+/datum/reagent/saccharin
+	name = "Saccharin"
+	id = "saccharin"
+	description = "Discovered by accident in 1879 its one of the oldest artifical sweeteners ever made. Its role as such is dampered by a rather bitter slightly chemical aftertaste, yet still beloved by health nuts everywhere."
+	reagent_state = SOLID
+	color = COLOR_WHITE
+	chemclass = CHEM_CLASS_BASIC
+	properties = list(PROPERTY_NUTRITIOUS = 0)
+	flags = REAGENT_TYPE_MEDICAL
+	flavor = "sweetness, with a noticably bad slightly bitter chemical aftertaste"
 	preferred_delivery = INGESTION | CONTROLLED_INGESTION
 
 /datum/reagent/virus_food
@@ -208,6 +221,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
+	flavor = "burning heat across your tongue"
 
 /datum/reagent/nutriment/condensedcapsaicin
 	name = "Condensed Capsaicin"
@@ -243,19 +257,20 @@
 			if(victim.pain.feels_pain)
 				victim.emote("scream")
 				to_chat(victim, SPAN_WARNING("You're sprayed directly in the eyes with pepperspray!"))
-				victim.AdjustEyeBlur(25)
-				victim.AdjustEyeBlind(10)
-				victim.apply_effect(3, STUN)
-				victim.apply_effect(3, WEAKEN)
+				victim.EyeBlur(25)
+				victim.EyeBlind(10)
+				victim.Stun(3)
+				victim.KnockDown(3)
 
 /datum/reagent/nutriment/frostoil
 	name = "Frost Oil"
 	id = "frostoil"
 	description = "A special oil that noticeably chills the body. Extracted from Ice Peppers."
 	reagent_state = LIQUID
-	color = "#B31008" // rgb: 139, 166, 233
+	color = "#9dc0d8"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPOTHERMIC = 6)
+	flavor = "bitter biting cold"
 
 /datum/reagent/nutriment/sodiumchloride
 	name = "Table Salt"

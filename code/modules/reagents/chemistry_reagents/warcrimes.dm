@@ -16,13 +16,13 @@
 	//------------------//
 	intensityfire = BURN_LEVEL_TIER_1
 	durationfire = BURN_TIME_TIER_1
-	burn_sprite = "red"
+	burn_sprite = "dynamic"
 	rangefire = 4
 	//------------------//
 	explosive = TRUE
 	power = 0.12
 	falloff_modifier = -0.1
-	burncolor = "#ff9900"
+	burncolor = "#660000"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_FUELING = 5, PROPERTY_OXIDIZING = 3, PROPERTY_VISCOUS = 4, PROPERTY_TOXIC = 1)
 
@@ -52,7 +52,7 @@
 /datum/reagent/napalm/sticky
 	name = "Sticky-Napalm"
 	id = "stickynapalm"
-	description = "A custom napalm mix, stickier and lasts longer but lower damage"
+	description = "A custom napalm mix, stickier and lasts longer but lower damage."
 	reagent_state = LIQUID
 	color = "#f8e3b2"
 	burncolor = "#f8e3b2"
@@ -69,7 +69,7 @@
 /datum/reagent/napalm/high_damage
 	name = "High-Combustion Napalm Fuel"
 	id = "highdamagenapalm"
-	description = "A custom napalm mix, higher damage but not as sticky"
+	description = "A custom napalm mix, higher damage but not as sticky."
 	reagent_state = LIQUID
 	color = "#c51c1c"
 	burncolor = "#c51c1c"
@@ -160,7 +160,7 @@
 /datum/reagent/napalm/deathsquad //version of fuel for dsquad flamers.
 	name = "Napalm EX"
 	id = "napalmex"
-	description = "A sticky combustible liquid chemical made up of a combonation of rare and dangerous reagents both that penetrates the best fire retardants, and burns extremely hot."
+	description = "A sticky combustible liquid chemical made up of a combination of rare and dangerous reagents both that penetrates the best fire retardants, and burns extremely hot."
 	color = "#641dd6"
 	burncolor = "#641dd6"
 	burn_sprite = "dynamic"
@@ -168,13 +168,13 @@
 		PROPERTY_INTENSITY 			= BURN_LEVEL_TIER_7,
 		PROPERTY_DURATION 			= BURN_TIME_TIER_4,
 		PROPERTY_RADIUS 			= 6,
-		PROPERTY_FIRE_PENETRATING	= 1
+		PROPERTY_FIRE_PENETRATING	= 1,
 	)
 
 /datum/reagent/napalm/upp
 	name = "R189"
 	id = "R189"
-	description = "A UPP chemical, it burns at an extremely high tempature and is designed to melt directly through fortified positions or bunkers."
+	description = "A UPP chemical, it burns at an extremely high temperature and is designed to melt directly through fortified positions or bunkers."
 	color = "#ffe49c"
 	burncolor = "#ffe49c"
 	burn_sprite = "dynamic"

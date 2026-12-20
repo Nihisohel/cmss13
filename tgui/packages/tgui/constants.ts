@@ -18,6 +18,14 @@ export const UI_UPDATE = 1;
 export const UI_DISABLED = 0;
 export const UI_CLOSE = -1;
 
+// Shared by Scan Health and ability descriptions.
+export const DAMAGE_COLORS = {
+  brute: 'red',
+  burn: '#ffb833',
+  toxin: 'green',
+  oxygen: 'blue',
+} as const;
+
 // All game related colors are stored here
 export const COLORS = {
   // Department colors
@@ -95,6 +103,11 @@ export const RADIO_CHANNELS = [
   {
     name: 'Yautja Overseer',
     freq: 1206,
+    color: '#1ecc43',
+  },
+  {
+    name: 'Yautja SpecOps',
+    freq: 1207,
     color: '#1ecc43',
   },
   {

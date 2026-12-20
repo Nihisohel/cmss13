@@ -76,9 +76,9 @@
 /datum/reagent/compound/space_cleaner/reaction_obj(obj/wetting, volume)
 	if(istype(wetting, /obj/effect/decal/cleanable))
 		var/obj/effect/decal/cleanable/cleaning = wetting
-		cleaning.cleanup_cleanable()
+		cleaning.cleanup_cleanable(id)
 	else if(wetting)
-		wetting.clean_blood()
+		wetting.clean_blood(cleaning_reagent = id)
 
 /datum/reagent/compound/space_cleaner/reaction_turf(turf/floor, volume)
 	if(volume >= 1 && istype(floor))
@@ -109,14 +109,14 @@
 				if(exfoliating.shoes.clean_blood())
 					exfoliating.update_inv_shoes(0)
 			else
-				exfoliating.clean_blood(1)
+				exfoliating.clean_blood(1, cleaning_reagent=id)
 				return
-		person.clean_blood()
+		person.clean_blood(cleaning_reagent = id)
 
 /datum/reagent/compound/cryptobiolin
 	name = "Cryptobiolin"
 	id = "cryptobiolin"
-	description = "A component to making spaceacilin."
+	description = "A component to making spaceacillin."
 	reagent_state = LIQUID
 	color = "#C8A5DC" // rgb: 200, 165, 220
 	overdose = REAGENTS_OVERDOSE
@@ -126,7 +126,7 @@
 /datum/reagent/compound/fluorosurfactant//foam precursor
 	name = "Fluorosurfactant"
 	id = "fluorosurfactant"
-	description = "A perfluoronated sulfonic acid that forms a foam when mixed with water."
+	description = "A perfluorinated sulfonic acid that forms a foam when mixed with water."
 	reagent_state = LIQUID
 	color = "#9E6B38" // rgb: 158, 107, 56
 	chemclass = CHEM_CLASS_UNCOMMON
@@ -142,7 +142,7 @@
 /datum/reagent/compound/foaming_agent/stabilized
 	name = "Stabilized metallic foam"
 	id = "stablefoam"
-	description = "Stabilized metallic foam that solidifies when exposed to an open flame"
+	description = "Stabilized metallic foam that solidifies when exposed to an open flame."
 	reagent_state = LIQUID
 	color = "#d4b8d1"
 	chemclass = CHEM_CLASS_UNCOMMON
@@ -155,6 +155,7 @@
 	reagent_state = GAS
 	color = "#404030" // rgb: 64, 64, 48
 	chemclass = CHEM_CLASS_COMMON
+	properties = list(PROPERTY_TOXIC = 3, PROPERTY_NUTRITIOUS = 2)
 
 /datum/reagent/compound/ammonia/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
 	. = ..()

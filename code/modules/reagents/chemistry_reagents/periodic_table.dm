@@ -35,7 +35,7 @@
 	reagent_state = GAS
 	color = COLOR_GRAY
 	chemfiresupp = TRUE
-	properties = list(PROPERTY_OXIDIZING = 2)
+	properties = list(PROPERTY_OXIDIZING = 2, PROPERTY_HYPERTHERMIC = 1)
 	intensitymod = 0.75
 	radiusmod = -0.08
 	burncolor = "#58daff"
@@ -129,6 +129,7 @@
 	explosive = TRUE
 	power = 0.15
 	chemclass = CHEM_CLASS_BASIC
+	properties = list(PROPERTY_FUELING = 1)
 
 	custom_metabolism = AMOUNT_PER_TIME(1, 200 SECONDS)
 
@@ -163,7 +164,7 @@
 /datum/reagent/periodic_table/neutral/aluminum
 	name = "Aluminum"
 	id = "aluminum"
-	description = "Chemical element of atomic number 13. A silvery-white soft metal of the boron group. Because of its low density it is often uses as a structural material in aircrafts."
+	description = "Chemical element of atomic number 13. A silvery-white soft metal of the boron group. Because of its low density it is often used as a structural material in aircraft."
 	reagent_state = SOLID
 	color = "#A8A8A8" // rgb: 168, 168, 168
 	chemclass = CHEM_CLASS_BASIC
@@ -212,7 +213,7 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_BASIC
-	properties = list(PROPERTY_BIOCIDIC = 1)
+	properties = list(PROPERTY_BIOCIDIC = 1, PROPERTY_PNEUMOTOXIC = 3, PROPERTY_OCULOTOXIC = 1)
 
 /datum/reagent/periodic_table/risky/fluorine
 	name = "Fluorine"
@@ -232,7 +233,7 @@
 	reagent_state = SOLID
 	color = "#C7C7C7" // rgb: 199,199,199
 	chemclass = CHEM_CLASS_BASIC
-	properties = list(PROPERTY_CARCINOGENIC = 2, PROPERTY_HEMORRAGING = 1)
+	properties = list(PROPERTY_CARCINOGENIC = 2, PROPERTY_HEMORRHAGING = 1)
 
 /datum/reagent/periodic_table/risky/uranium
 	name ="Uranium"

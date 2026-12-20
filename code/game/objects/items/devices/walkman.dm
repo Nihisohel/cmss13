@@ -1,8 +1,8 @@
 
 
 /obj/item/device/walkman
-	name = "Synsound Walkman"
-	desc = "A Synsound cassette player that first hit the market over 200 years ago. Crazy how these never went out of style."
+	name = "Seegson C-60 cassette player"
+	desc = "A newly released Seegson cassette player, nicknamed the 'space-walkman' due to it's similarity to the 200 year old walkman. Crazy how these never went out of style."
 	icon = 'icons/obj/items/walkman.dmi'
 	icon_state = "walkman"
 	item_icons = list(
@@ -14,6 +14,12 @@
 		)
 	w_class = SIZE_SMALL
 	flags_equip_slot = SLOT_WAIST | SLOT_EAR
+	item_state_slots = list(
+		WEAR_L_EAR = "walkman",
+		WEAR_R_EAR = "walkman",
+		WEAR_IN_BELT = "walkman",
+		WEAR_IN_J_STORE = "walkman",
+	)
 	flags_obj = OBJ_IS_HELMET_GARB
 	black_market_value = 15
 	actions_types = list(/datum/action/item_action/walkman/play_pause,/datum/action/item_action/walkman/next_song,/datum/action/item_action/walkman/restart_song)
@@ -32,7 +38,7 @@
 	design = rand(1, 13)
 	icon_state = "walkman_[design]"
 	update_icon()
-	AddElement(/datum/element/corp_label/synsound)
+	AddElement(/datum/element/corp_label/seegson)
 
 /obj/item/device/walkman/Destroy()
 	QDEL_NULL(tape)
@@ -546,7 +552,7 @@
 /obj/item/device/cassette_tape/cargocrate
 	name = "weyland yutani cassette"
 	id = 13
-	desc = "A blue metallic cassette with a weyland yutani logo."
+	desc = "A blue metallic cassette with a Weyland-Yutani logo."
 	icon_state = "cassette_wy"
 	side1_icon = "cassette_wy"
 

@@ -68,7 +68,7 @@
 	item_state = "blue_skull_balaclava"
 	icon = 'icons/obj/items/clothing/masks/balaclava.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/balaclava.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/balaclava.dmi',
 	)
 	flags_inventory = COVERMOUTH|ALLOWREBREATH|ALLOWCPR
 	flags_inv_hide = HIDEALLHAIR|HIDEEARS|HIDEFACE
@@ -88,7 +88,7 @@
 	item_state = "coif"
 	icon = 'icons/obj/items/clothing/masks/balaclava.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/balaclava.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/balaclava.dmi',
 	)
 	flags_inventory = COVERMOUTH|ALLOWREBREATH|ALLOWCPR
 	flags_inv_hide = HIDEALLHAIR|HIDEEARS|HIDEFACE
@@ -145,14 +145,14 @@
 	item_state = "scarf_gray"
 	icon = 'icons/obj/items/clothing/masks/scarves.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi',
 	)
 	original_state = "scarf_gray"
 	flags_inventory = COVERMOUTH|ALLOWREBREATH|ALLOWCPR
 	flags_inv_hide = HIDEFACE
 	flags_cold_protection = BODY_FLAG_HEAD
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
-	can_become_accessory = TRUE
+	flags_obj = OBJ_CAN_ACCESSORIZE
 	worn_accessory_slot = ACCESSORY_SLOT_MASK
 	worn_accessory_limit = 2
 
@@ -225,13 +225,13 @@
 	item_state = "torn_scarf_classic"
 	icon = 'icons/obj/items/clothing/masks/scarves.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi',
 	)
 	w_class = SIZE_SMALL
 	flags_inventory = ALLOWCPR
 	flags_cold_protection = BODY_FLAG_HEAD
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
-	can_become_accessory = TRUE
+	flags_obj = OBJ_CAN_ACCESSORIZE
 	worn_accessory_slot = ACCESSORY_SLOT_MASK
 	worn_accessory_limit = 2
 
@@ -328,7 +328,7 @@
 	flags_inventory = ALLOWCPR
 	flags_cold_protection = BODY_FLAG_HEAD
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
-	can_become_accessory = TRUE
+	flags_obj = OBJ_CAN_ACCESSORIZE
 
 /obj/item/clothing/mask/tornscarf/smock/classic
 	icon_state = "smock_classic"
@@ -359,13 +359,13 @@
 	item_state = "neckerchief"
 	icon = 'icons/obj/items/clothing/masks/scarves.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/scarves.dmi',
 	)
 	flags_inventory = ALLOWREBREATH|ALLOWCPR
 	var/adjust = FALSE
 	var/original_state = "neckerchief"
 	actions_types = list(/datum/action/item_action/toggle/neckerchief)
-	can_become_accessory = TRUE
+	flags_obj = OBJ_CAN_ACCESSORIZE
 	worn_accessory_slot = ACCESSORY_SLOT_MASK
 	worn_accessory_limit = 2
 
@@ -463,7 +463,7 @@
 	item_state = "owlf_mask"
 	icon = 'icons/obj/items/clothing/masks/gasmasks.dmi'
 	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/gasmasks.dmi'
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/gasmasks.dmi',
 	)
 	flags_inventory = COVERMOUTH|ALLOWINTERNALS
 	flags_armor_protection = 0
